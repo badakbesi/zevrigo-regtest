@@ -4,12 +4,15 @@
 # zevrigo-explorer), zevrigo-regtest (layanan jaringan demo, DEC-36, repo ini), dan blog statis (repo zevrigo-blog, DEC-37).
 # Image dasar dikunci digest indeks (registry resmi Docker Hub), sehingga build ulang memakai dasar yang sama.
 #
-# Sejak 18 November 2026 (DEC-39) berkas ini ada di repo zevrigo-regtest. Konteks build adalah folder induk zevrigo_lab (repo
-# zevrigo, zevrigo-explorer, zevrigo-regtest, dan zevrigo-blog berdampingan); yang masuk konteks hanya daftar izin di
-# Dockerfile.dockerignore (dibaca BuildKit). Dari folder zevrigo-regtest:
+# Sejak 18 November 2026 (DEC-39) berkas ini ada di repo zevrigo-regtest. Sejak 1 Desember 2026 (pemisahan proyek per
+# jaringan, AGENDA A16/A16.3): repo ini + zevrigo (inti, salinan) + zevrigo-explorer dipindah ke dalam folder `regtest/` di
+# zevrigo_lab (berdampingan DI DALAM `regtest/`); zevrigo-blog TETAP di `zevrigo_lab/` (dipakai bersama, belum
+# dipisah per jaringan). Konteks build karena itu adalah folder zevrigo_lab (dua tingkat di atas repo ini, untuk
+# tetap menjangkau zevrigo-blog), dengan path sumber yang dipindah diberi prefiks `regtest/`; yang masuk konteks
+# hanya daftar izin di Dockerfile.dockerignore (dibaca BuildKit). Dari folder zevrigo-regtest (regtest/zevrigo-regtest):
 #
-#   make docker-build             (docker build -f Dockerfile -t zevrigo:regtest ..)
-#   docker compose build          (compose.yaml: context .., dockerfile zevrigo-regtest/Dockerfile)
+#   make docker-build             (docker build -f Dockerfile -t zevrigo:regtest ../..)
+#   docker compose build          (compose.yaml: context ../.., dockerfile regtest/zevrigo-regtest/Dockerfile)
 
 ARG RUST_IMAGE=rust:1.99.0-slim-trixie@sha256:2752b332db73fdbb7dc576f06c82ed1f312005784ef913d7e04a28f5f55dc581
 ARG NODE_IMAGE=node:24.22.0-trixie-slim@sha256:a6155384446670e9719bdc4fd0ebe4d4b29fb32a8d6aa523da3547a6cfbcf22c
@@ -25,13 +28,13 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends cmake make g++ \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
-COPY zevrigo ./zevrigo
-COPY zevrigo-explorer/Cargo.toml zevrigo-explorer/Cargo.lock ./zevrigo-explorer/
-COPY zevrigo-explorer/src ./zevrigo-explorer/src
-COPY zevrigo-regtest/Cargo.toml zevrigo-regtest/Cargo.lock ./zevrigo-regtest/
-COPY zevrigo-regtest/src ./zevrigo-regtest/src
+COPY regtest/zevrigo ./zevrigo
+COPY regtest/zevrigo-explorer-regtest/Cargo.toml regtest/zevrigo-explorer-regtest/Cargo.lock ./zevrigo-explorer/
+COPY regtest/zevrigo-explorer-regtest/src ./zevrigo-explorer/src
+COPY regtest/zevrigo-regtest/Cargo.toml regtest/zevrigo-regtest/Cargo.lock ./zevrigo-regtest/
+COPY regtest/zevrigo-regtest/src ./zevrigo-regtest/src
 # Mesin Zevrigo Node (DEC-45, Q196a): anggota workspace zevrigo-regtest, dipakai mode `pengendali`.
-COPY zevrigo-regtest/mesin ./zevrigo-regtest/mesin
+COPY regtest/zevrigo-regtest/mesin ./zevrigo-regtest/mesin
 # Penjaga daftar izin: bila Dockerfile.dockerignore tidak dipakai, konteks memuat seluruh repo dan build berhenti di sini.
 RUN for f in zevrigo/rust-toolchain.toml zevrigo/.cargo zevrigo/target zevrigo/docs zevrigo/.git; do \
       if [ -e "$f" ]; then echo "konteks build memuat $f: Dockerfile.dockerignore tidak dipakai" >&2; exit 1; fi; \
@@ -49,15 +52,16 @@ RUN mkdir /out \
 # 2. Antarmuka web explorer (Next.js static export, repo zevrigo-explorer): paket dari package-lock.json tanpa skrip pasang.
 FROM ${NODE_IMAGE} AS web-build
 WORKDIR /web
-COPY zevrigo-explorer/web/package.json zevrigo-explorer/web/package-lock.json ./
+COPY regtest/zevrigo-explorer-regtest/web/package.json regtest/zevrigo-explorer-regtest/web/package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
-COPY zevrigo-explorer/web ./
+COPY regtest/zevrigo-explorer-regtest/web ./
 RUN npm run build
 
 # 3. Blog statis (DEC-37, TSK-M64, repo zevrigo-blog): paket sama persis dengan antarmuka explorer, artikel Markdown dibaca
 #    saat build.
 FROM ${NODE_IMAGE} AS blog-build
 WORKDIR /blog
+# zevrigo-blog TETAP di zevrigo_lab/ (tidak dipindah ke regtest/, dipakai bersama lintas jaringan) -- tanpa prefiks.
 COPY zevrigo-blog/package.json zevrigo-blog/package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY zevrigo-blog ./

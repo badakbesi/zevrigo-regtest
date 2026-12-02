@@ -1,7 +1,12 @@
 # Zevrigo Regtest (MOD-18)
 
+> **Tujuan jaringan `regtest` — 1 Des 2026:** uji dan latihan. Dipakai developer untuk menguji fitur baru berjalan
+> ujung ke ujung, dan oleh peserta/orang awam untuk berlatih menjalankan node, wallet, dan menambang — risiko nol
+> karena koin tidak bernilai dan chain boleh direset kapan saja. Rincian lengkap + perbandingan keempat jaringan:
+> [`ai_advisory_hub/TUJUAN_PEMISAHAN_JARINGAN.md`](../../ai_advisory_hub/TUJUAN_PEMISAHAN_JARINGAN.md).
+
 Layanan jaringan demo regtest Zevrigo Coin (DEC-34, DEC-36): `zevrigo-regtest rpc` (gerbang RPC aman untuk wallet peserta,
-`https://demo-gerbang-rpc.zevrigo.online`), `faucet` (100 ZVRG demo per permintaan, sekali per alamat
+`https://zevrigo-regtest-gerbang-rpc.zevrigo.online`), `faucet` (100 ZVRG demo per permintaan, sekali per alamat
 dan paling banyak 5 kali per pengunjung dalam 24 jam), `upacara` (alat upacara genesis
 regtest), dan `web` (penyaji situs statis untuk blog). Koin demo tidak bernilai.
 
@@ -82,7 +87,7 @@ ke seed dengan seed resmi bawaan node (DEC-43), tanpa menyalin alamat:
 zevrigo-node --regtest --datadir ~/.zevrigo --seed-resmi
 ```
 
-atau dengan alamat lengkap `--connect /dns4/demo-seed-p2p.zevrigo.online/tcp/443/tls/sni/demo-seed-p2p.zevrigo.online/ws/p2p/<PeerId seed>`.
+atau dengan alamat lengkap `--connect /dns4/zevrigo-regtest-seed-p2p.zevrigo.online/tcp/443/tls/sni/zevrigo-regtest-seed-p2p.zevrigo.online/ws/p2p/<PeerId seed>`.
 Seed mengumumkan alamat itu ke rekan lewat pertukaran alamat, dan node menyimpan rekan yang ditemukan di
 `<folder>/regtest/peers.json`.
 

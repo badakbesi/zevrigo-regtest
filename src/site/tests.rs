@@ -19,8 +19,10 @@ struct Site(PathBuf);
 
 impl Site {
     fn new(name: &str) -> Self {
-        let path =
-            std::env::temp_dir().join(format!("zevrigo-regtest-site-{name}-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "zevrigo-regtest-site-{name}-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&path);
         for folder in [
             "_next/static/chunks",

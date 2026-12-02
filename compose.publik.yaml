@@ -23,14 +23,14 @@
 # Token tunnel TIDAK disimpan di repo. Satu tunnel Cloudflare `zevrigo` (DEC-48; akun domain zevrigo.online, layanan
 # cloudflared-zevrigo); token di ${HOME}/zevrigo-regtest/rahasia/tunnel.env (izin 600, satu baris TUNNEL_TOKEN=). Route ("Published application"),
 # semuanya tipe HTTP:
-#   demo-explorer.zevrigo.online    -> localhost:28802   explorer
-#   demo-seed-p2p.zevrigo.online    -> localhost:28803   seed P2P WebSocket (TLS diputus Cloudflare) = ZVRG_HOST_SEED
-#   demo-gerbang-rpc.zevrigo.online -> localhost:28804   gerbang RPC wallet peserta (TSK-M53)
-#   demo-faucet.zevrigo.online      -> node-faucet:28805 faucet demo (TSK-M54), lewat jaringan Docker
+#   zevrigo-regtest-explorer.zevrigo.online    -> localhost:28802   explorer
+#   zevrigo-regtest-seed-p2p.zevrigo.online    -> localhost:28803   seed P2P WebSocket (TLS diputus Cloudflare) = ZVRG_HOST_SEED
+#   zevrigo-regtest-gerbang-rpc.zevrigo.online -> localhost:28804   gerbang RPC wallet peserta (TSK-M53)
+#   zevrigo-regtest-faucet.zevrigo.online      -> node-faucet:28805 faucet demo (TSK-M54), lewat jaringan Docker
 # Blog resmi tidak di VPS (Q186): https://zevrigo.online.
 #
 # Node lain bergabung dengan --seed-resmi (Q191, DEC-43: seed bawaan node, alamat dan PeerId di dalam node), atau dengan alamat:
-#   --connect /dns4/demo-seed-p2p.zevrigo.online/tcp/443/tls/sni/demo-seed-p2p.zevrigo.online/ws/p2p/<PeerId seed>
+#   --connect /dns4/zevrigo-regtest-seed-p2p.zevrigo.online/tcp/443/tls/sni/zevrigo-regtest-seed-p2p.zevrigo.online/ws/p2p/<PeerId seed>
 # PeerId seed tercetak di log node sebagai baris p2p-ws: (kunci tetap di volume data). Setiap seed mengumumkan alamatnya ke rekan
 # (--p2p-publik, TSK-M75) dan juga memakai --seed-resmi, sehingga seed resmi saling tersambung; alamat seed miliknya sendiri di
 # daftar bawaan tidak menghasilkan rekan. Buku alamat di /data/regtest/peers.json (TSK-M74).
@@ -67,7 +67,7 @@ services:
     # Q191 (DEC-43, TSK-M75): seed mengumumkan alamat wss resminya ke rekan lewat pertukaran alamat (protokol addr). TSK-M76:
     # nama host dari ZVRG_HOST_SEED (~/zevrigo-regtest/susunan/.env VPS itu; bawaan seed pertama), dan --seed-resmi agar seed resmi saling
     # tersambung (seed kedua ke seed pertama, Q204b).
-    command: ["--regtest", "--datadir", "/data", "--p2p-ws-port", "28803", "--p2p-publik", "/dns4/${ZVRG_HOST_SEED:-demo-seed-p2p.zevrigo.online}/tcp/443/tls/sni/${ZVRG_HOST_SEED:-demo-seed-p2p.zevrigo.online}/ws", "--seed-resmi"]
+    command: ["--regtest", "--datadir", "/data", "--p2p-ws-port", "28803", "--p2p-publik", "/dns4/${ZVRG_HOST_SEED:-zevrigo-regtest-seed-p2p.zevrigo.online}/tcp/443/tls/sni/${ZVRG_HOST_SEED:-zevrigo-regtest-seed-p2p.zevrigo.online}/ws", "--seed-resmi"]
     ports: !reset []
     mem_limit: 384m
     cpus: 1.0
@@ -83,7 +83,7 @@ services:
       - --trust-proxy
       # TSK-M54: halaman /faucet/ boleh memanggil layanan faucet (connect-src). Q187: faucet host baru (web memanggilnya).
       - --faucet-origin
-      - https://demo-faucet.zevrigo.online
+      - https://zevrigo-regtest-faucet.zevrigo.online
     mem_limit: 256m
     cpus: 0.5
 
@@ -254,7 +254,7 @@ services:
       - --trust-proxy-host
       - node
       - --allow-origin
-      - https://demo-explorer.zevrigo.online
+      - https://zevrigo-regtest-explorer.zevrigo.online
     network_mode: "service:node-faucet"
     volumes:
       - zvrg-faucet-dompet:/data

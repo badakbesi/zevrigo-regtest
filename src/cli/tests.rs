@@ -186,7 +186,7 @@ fn parses_upacara_mode() {
 #[test]
 fn rejects_bad_pockets() {
     let good = address(Network::Regtest, OutputKind::SingleKey, 0x11);
-    let testnet = address(Network::Testnet, OutputKind::SingleKey, 0x11);
+    let testnet = "tzvrg1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygstmnnew".to_owned();
     let condition = address(Network::Regtest, OutputKind::ConditionHash, 0x11);
     for (value, reason) in [
         (good.clone(), "format <alamat>=<ZVRG>"),

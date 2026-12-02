@@ -361,12 +361,6 @@ fn run_refuses_wrong_node_states() {
     let mut spent = Node::regtest(150);
     spent.utxos.clear();
     assert_eq!(against(spent, true).0, Err(UpacaraError::GenesisMissing));
-    let mut testnet = Node::regtest(150);
-    testnet.network = Network::Testnet;
-    assert_eq!(
-        against(testnet, true).0,
-        Err(UpacaraError::WrongNetwork("testnet".to_owned()))
-    );
     let mut other = Node::regtest(150);
     other.genesis_id = [0x11; 32];
     assert!(matches!(

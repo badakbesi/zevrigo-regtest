@@ -513,7 +513,7 @@ fn reports_balance_of_reward_address() {
         call(setup.addr, "saldo", &json!({"alamat": kosong}))["result"],
         json!({"tinggi": 200, "matang": "0", "belumMatang": "0", "jumlahOutput": 0})
     );
-    let testnet = encode_address(Network::Testnet, OutputKind::SingleKey, &[0x33; 32]);
+    let testnet = "tzvrg1qxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvesr6pt2v".to_owned();
     assert_eq!(
         code(&call(setup.addr, "saldo", &json!({"alamat": testnet}))),
         Some(i64::from(INVALID_PARAMS))

@@ -457,7 +457,7 @@ fn payouts_chain_through_mempool_and_respect_limits() {
         fx.request(&mut faucet, &own, 5, NOW),
         Err(FaucetError::OwnAddress)
     );
-    let testnet = encode_address(Network::Testnet, OutputKind::SingleKey, &[0x55; 32]);
+    let testnet = "tzvrg1q242424242424242424242424242424242424242424242424242sdtr9uu".to_owned();
     assert_eq!(
         fx.request(&mut faucet, &testnet, 5, NOW),
         Err(FaucetError::BadAddress)
@@ -684,24 +684,20 @@ fn empty_faucet_and_wrong_nodes_are_refused_without_using_limits() {
     ));
     fx.finish();
 
-    for (name, node) in [
-        ("testnet", Node::with(Network::Testnet, REGTEST_NETWORK_ID)),
-        ("genesis", Node::with(Network::Regtest, [0x99; 32])),
-    ] {
-        let fx = Fixture::new(name, node);
-        let mut faucet = fx.open(3).unwrap();
-        fx.node.fund(payload_of(faucet.address()), 1_000, 0x42);
-        assert!(matches!(
-            fx.request(&mut faucet, &a, 1, NOW),
-            Err(FaucetError::WrongNetwork(_))
-        ));
-        assert!(matches!(
-            fx.rt.block_on(faucet.status(NOW)),
-            Err(FaucetError::WrongNetwork(_))
-        ));
-        assert!(fx.node.chain.lock().unwrap().mempool.is_empty(), "{name}");
-        fx.finish();
-    }
+    let (name, node) = ("genesis", Node::with(Network::Regtest, [0x99; 32]));
+    let fx = Fixture::new(name, node);
+    let mut faucet = fx.open(3).unwrap();
+    fx.node.fund(payload_of(faucet.address()), 1_000, 0x42);
+    assert!(matches!(
+        fx.request(&mut faucet, &a, 1, NOW),
+        Err(FaucetError::WrongNetwork(_))
+    ));
+    assert!(matches!(
+        fx.rt.block_on(faucet.status(NOW)),
+        Err(FaucetError::WrongNetwork(_))
+    ));
+    assert!(fx.node.chain.lock().unwrap().mempool.is_empty(), "{name}");
+    fx.finish();
 }
 
 /// Server HTTP faucet di port bebas; mengembalikan alamatnya.

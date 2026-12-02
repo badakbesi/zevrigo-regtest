@@ -22,7 +22,7 @@ fn address_checks_network_and_gives_payload() {
     assert_eq!(jenis, 0);
     assert_eq!(hex, "07".repeat(32));
 
-    let testnet = encode_address(Network::Testnet, OutputKind::SingleKey, &payload);
+    let testnet = "tzvrg1qqurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurspz3qh8".to_owned();
     assert_eq!(periksa_alamat(&testnet).0.alasan, Some("jaringan-lain"));
     assert!(periksa_alamat(&testnet).1.is_none());
     assert_eq!(periksa_alamat("").0.alasan, Some("kosong"));
